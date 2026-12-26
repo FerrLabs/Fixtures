@@ -4,6 +4,12 @@ All notable changes to `fixtures` will be documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.4.3] - 2026-12-26
+
+### Bug Fixes
+
+- fix(deps): update rust crate git2 to 0.22 [security] (#310)
+
 ## [1.4.2] - 2026-10-31
 
 ### Bug Fixes
