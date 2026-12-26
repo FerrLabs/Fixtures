@@ -473,7 +473,7 @@ fn init_repo(path: &Path, default_branch: Option<&str>) -> Result<Repository> {
     match default_branch {
         Some(branch) => {
             let mut opts = RepositoryInitOptions::new();
-            opts.initial_head(branch);
+            opts.initial_head(branch)?;
             Ok(Repository::init_opts(path, &opts)?)
         }
         None => Ok(Repository::init(path)?),
