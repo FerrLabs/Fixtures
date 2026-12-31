@@ -32,13 +32,15 @@ runs:
         echo "hash=$HASH" >> "$GITHUB_OUTPUT"
 
     - name: Cache generator build
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ runner.temp }}/fixtures-target
         key: fixtures-generator-${{ runner.os }}-${{ steps.hash.outputs.hash }}
 
     - name: Install Rust toolchain
-      uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+      uses: dtolnay/rust-toolchain@02cb101ec7c40f2c49e1d9714d64511d8e1b74de # master
+      with:
+        toolchain: stable
 
     - name: Build generator
       shell: bash

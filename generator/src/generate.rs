@@ -2,6 +2,7 @@ use anyhow::{Context, Result};
 use git2::{Repository, RepositoryInitOptions, Signature};
 use std::fs;
 use std::path::Path;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::rng::{rand_message, rand_time, Rng};
 use crate::tree::BulkRepoBuilder;
@@ -306,6 +307,13 @@ fn generate_explicit(def: &FixtureDef, output_dir: &Path, verbose: bool) -> Resu
     Ok(())
 }
 
+fn unix_now() -> Result<i64> {
+    Ok(SystemTime::now()
+        .duration_since(UNIX_EPOCH)?
+        .as_secs()
+        .try_into()?)
+}
+
 /// Generate a fixture with bulk synthetic commits (fast incremental tree builder).
 fn generate_bulk(def: &FixtureDef, output_dir: &Path, verbose: bool) -> Result<()> {
     let gen = def.generate.as_ref().unwrap();
@@ -317,7 +325,7 @@ fn generate_bulk(def: &FixtureDef, output_dir: &Path, verbose: bool) -> Result<(
     let repo = init_repo(output_dir, def.meta.default_branch.as_deref())?;
     let mut b = BulkRepoBuilder::new();
     let mut rng = Rng::new(gen.seed)?;
-    let now = chrono::Utc::now().timestamp();
+    let now = unix_now()?;
 
     let is_mono = pkg_count > 1;
 
@@ -778,6 +786,34 @@ mod tests {
 
         let tags = get_tags(&repo);
         assert!(tags.contains(&"v0.1.0".to_string()));
+    }
+
+    #[test]
+    fn bulk_commits_are_dated_within_the_past_year() {
+        let tmp = TempDir::new().unwrap();
+        let def_dir = TempDir::new().unwrap();
+        let def_path = write_def(
+            def_dir.path(),
+            "test",
+            r#"{"meta":{"name":"test","description":"d"},"generate":{"packages":1,"commits":20,"seed":7}}"#,
+        );
+
+        let out = tmp.path().join("test");
+        let before = unix_now().unwrap();
+        generate_fixture(&def_path, &out, false, false).unwrap();
+        let after = unix_now().unwrap();
+
+        let repo = Repository::open(&out).unwrap();
+        let mut revwalk = repo.revwalk().unwrap();
+        revwalk.push_head().unwrap();
+        for oid in revwalk {
+            let seconds = repo.find_commit(oid.unwrap()).unwrap().time().seconds();
+            assert!(seconds <= after, "commit dated in the future: {seconds}");
+            assert!(
+                seconds >= before - 366 * 86400,
+                "commit older than a year: {seconds}"
+            );
+        }
     }
 
     #[test]

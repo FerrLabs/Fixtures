@@ -9,16 +9,23 @@ on:
 permissions:
   contents: read
 
+env:
+  CARGO_BUILD_WARNINGS: deny
+
 jobs:
   build:
     name: Build & Generate
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+      - uses: dtolnay/rust-toolchain@02cb101ec7c40f2c49e1d9714d64511d8e1b74de # master
+        with:
+          toolchain: stable
 
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: generator/target
           key: generator-${{ runner.os }}-${{ hashFiles('generator/Cargo.lock', 'generator/Cargo.toml', 'generator/src/**') }}
@@ -59,22 +66,21 @@ jobs:
     if: github.event_name == 'pull_request'
     permissions:
       pull-requests: read
-    uses: FerrLabs/.github/.github/workflows/reusable-pr-title.yml@a224b12c0a5390e1cb998af248c8fa3db6058db9 # main
+    uses: FerrLabs/.github/.github/workflows/reusable-pr-title.yml@d0b7d4ef17173937f9334f890950793f295033e6 # main
 
   security:
     name: Secrets + CVE
     permissions:
       contents: read
       security-events: write
-    uses: FerrLabs/.github/.github/workflows/reusable-security-scan.yml@a224b12c0a5390e1cb998af248c8fa3db6058db9 # main
-    secrets: inherit
+    uses: FerrLabs/.github/.github/workflows/reusable-security-scan.yml@d0b7d4ef17173937f9334f890950793f295033e6 # main
 
   all-passed:
     name: All passed
     if: always()
     needs: [build, title, security]
     permissions: {}
-    uses: FerrLabs/.github/.github/workflows/reusable-all-passed.yml@a224b12c0a5390e1cb998af248c8fa3db6058db9 # main
+    uses: FerrLabs/.github/.github/workflows/reusable-all-passed.yml@d0b7d4ef17173937f9334f890950793f295033e6 # main
     with:
       needs: ${{ toJSON(needs) }}
       must-run: ${{ github.event_name == 'pull_request' && 'title' || '' }}
