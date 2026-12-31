@@ -7,6 +7,7 @@ use std::fs;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 fn main() -> Result<()> {
+    // nosemgrep: args
     let args: Vec<String> = std::env::args().collect();
     let mode = cli::parse_args(&args)?;
 

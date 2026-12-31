@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+export CARGO_BUILD_WARNINGS=deny
 cd generator
 
 echo "==> cargo fmt --check"
