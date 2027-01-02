@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   release:
-    uses: FerrLabs/.github/.github/workflows/reusable-ferrflow-release.yml@bee7b9194a6ac4bcdc4fcbb4275a4aaec2e33308 # main
+    uses: FerrLabs/.github/.github/workflows/reusable-ferrflow-release.yml@26abbaa1e77ff29f4cc9c642fa49fbec67f91c15 # main
     with:
       dry-run: ${{ inputs.dry_run || false }}
     secrets:
