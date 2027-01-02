@@ -66,21 +66,21 @@ jobs:
     if: github.event_name == 'pull_request'
     permissions:
       pull-requests: read
-    uses: FerrLabs/.github/.github/workflows/reusable-pr-title.yml@26abbaa1e77ff29f4cc9c642fa49fbec67f91c15 # main
+    uses: FerrLabs/.github/.github/workflows/reusable-pr-title.yml@bf6ccfa536e55595cb8aff190f296802379e430c # main
 
   security:
     name: Secrets + CVE
     permissions:
       contents: read
       security-events: write
-    uses: FerrLabs/.github/.github/workflows/reusable-security-scan.yml@26abbaa1e77ff29f4cc9c642fa49fbec67f91c15 # main
+    uses: FerrLabs/.github/.github/workflows/reusable-security-scan.yml@bf6ccfa536e55595cb8aff190f296802379e430c # main
 
   all-passed:
     name: All passed
     if: always()
     needs: [build, title, security]
     permissions: {}
-    uses: FerrLabs/.github/.github/workflows/reusable-all-passed.yml@26abbaa1e77ff29f4cc9c642fa49fbec67f91c15 # main
+    uses: FerrLabs/.github/.github/workflows/reusable-all-passed.yml@bf6ccfa536e55595cb8aff190f296802379e430c # main
     with:
       needs: ${{ toJSON(needs) }}
       must-run: ${{ github.event_name == 'pull_request' && 'title' || '' }}
